@@ -14,23 +14,23 @@ struct SwaprrApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Abrir…") { store.chooseFiles() }
+                Button("Open…") { store.chooseFiles() }
                     .keyboardShortcut("o")
             }
             CommandGroup(replacing: .saveItem) {
-                Button("Guardar") { store.save() }
+                Button("Save") { store.save() }
                     .keyboardShortcut("s")
                     .disabled(store.isBusy || store.unsavedCount == 0)
-                Button("Mostrar no Finder") { store.revealSaved() }
+                Button("Show in Finder") { store.revealSaved() }
                     .keyboardShortcut("r")
                     .disabled(store.savedURLs.isEmpty)
             }
             // No text fields in Swaprr, so Edit only needs list commands.
             CommandGroup(replacing: .pasteboard) {
-                Button("Selecionar tudo") { store.selectAll() }
+                Button("Select All") { store.selectAll() }
                     .keyboardShortcut("a")
                     .disabled(store.items.isEmpty)
-                Button("Remover da lista") { store.removeSelected() }
+                Button("Remove from List") { store.removeSelected() }
                     .keyboardShortcut(.delete, modifiers: [])
                     .disabled(store.selection.isEmpty)
             }
@@ -51,7 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate()
     }
 
-    /// Files dropped on the Dock icon or opened with "Abrir com".
+    /// Files dropped on the Dock icon or opened with "Open With".
     func application(_ application: NSApplication, open urls: [URL]) {
         Task { @MainActor in Store.shared.add(urls) }
     }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -222,10 +222,10 @@
     <div class="lights"><span></span><span></span><span></span></div>
     <div class="title">Swaprr<small id="count"></small></div>
     <div class="tools">
-      <button class="icon-btn" id="add" title="Adicionar imagens">
+      <button class="icon-btn" id="add" title="Add images">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
       </button>
-      <button class="icon-btn" id="clear" title="Limpar">
+      <button class="icon-btn" id="clear" title="Clear">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.7 8.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.6"/></svg>
       </button>
     </div>
@@ -233,7 +233,7 @@
 
   <div class="stage">
     <section class="panel in">
-      <div class="panel-head"><span>Originais</span><span class="n" id="nIn"></span></div>
+      <div class="panel-head"><span>Originals</span><span class="n" id="nIn"></span></div>
       <div class="list" id="listIn"></div>
       <div class="drop">
         <svg class="drop-glyph" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -241,9 +241,9 @@
           <path d="M14 33l7-8 5 5 4-4 5 7"/>
           <circle cx="30" cy="17" r="2.5"/>
         </svg>
-        <h2>Arraste imagens para aqui</h2>
-        <p>Qualquer imagem, pode misturar formatos</p>
-        <button class="link" id="pick">Escolher ficheiros…</button>
+        <h2>Drop images here</h2>
+        <p>Any image — mix formats freely</p>
+        <button class="link" id="pick">Choose Files…</button>
       </div>
     </section>
 
@@ -254,42 +254,42 @@
     <section class="panel out">
       <div class="panel-head"><span id="outTitle">JPEG</span><span class="n" id="nOut"></span></div>
       <div class="list" id="listOut"></div>
-      <div class="placeholder" id="placeholder">As imagens em JPEG aparecem aqui</div>
+      <div class="placeholder" id="placeholder">Your JPEG images will appear here</div>
     </section>
   </div>
 
   <div class="footer">
-    <label for="fmt">Converter para</label>
+    <label for="fmt">Convert to</label>
     <div class="popup">
       <select id="fmt">
-        <optgroup label="Mais usados">
+        <optgroup label="Popular">
           <option value="jpeg">JPEG</option>
           <option value="png">PNG</option>
           <option value="webp">WebP</option>
-          <option disabled>HEIC — na app</option>
+          <option disabled>HEIC — in the app</option>
         </optgroup>
-        <optgroup label="Outros">
+        <optgroup label="More">
           <option value="tiff">TIFF</option>
           <option value="bmp">BMP</option>
-          <option value="ico">ICO (ícone)</option>
+          <option value="ico">ICO (icon)</option>
           <option value="pdf">PDF</option>
-          <option disabled>AVIF — na app</option>
+          <option disabled>AVIF — in the app</option>
         </optgroup>
       </select>
     </div>
-    <span class="hint" id="hint">Qualidade máxima</span>
+    <span class="hint" id="hint">Maximum quality</span>
     <span class="spacer"></span>
-    <button class="btn" id="save" disabled>Guardar</button>
+    <button class="btn" id="save" disabled>Save</button>
   </div>
 
   <input type="file" id="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.ico" multiple hidden>
 </div>
 
 <div class="review">
-  <span>Estado</span>
+  <span>State</span>
   <div class="seg" id="seg">
-    <button data-s="empty" aria-pressed="true">Vazio</button>
-    <button data-s="done">Com imagens</button>
+    <button data-s="empty" aria-pressed="true">Empty</button>
+    <button data-s="done">With images</button>
   </div>
 </div>
 
@@ -304,13 +304,13 @@ const canvasBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
 const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
 
 const FORMATS = {
-  jpeg: { mime: 'image/jpeg', ext: 'jpg',  label: 'JPEG', hint: 'Qualidade máxima', flatten: true, encode: c => canvasBlob(c, 'image/jpeg', 1) },
-  png:  { mime: 'image/png',  ext: 'png',  label: 'PNG',  hint: 'Sem perdas', encode: c => canvasBlob(c, 'image/png') },
-  webp: { mime: 'image/webp', ext: 'webp', label: 'WebP', hint: 'Qualidade máxima', encode: c => canvasBlob(c, 'image/webp', 1) },
-  tiff: { mime: 'image/tiff', ext: 'tiff', label: 'TIFF', hint: 'Sem perdas', encode: encodeTIFF },
-  bmp:  { mime: 'image/bmp',  ext: 'bmp',  label: 'BMP',  hint: 'Sem perdas · fundo branco', flatten: true, encode: encodeBMP },
-  ico:  { mime: 'image/x-icon', ext: 'ico', label: 'ICO', hint: 'Ícone até 256 × 256', maxSide: 256, square: true, encode: encodeICO },
-  pdf:  { mime: 'application/pdf', ext: 'pdf', label: 'PDF', hint: 'Uma página por imagem', flatten: true, encode: encodePDF },
+  jpeg: { mime: 'image/jpeg', ext: 'jpg',  label: 'JPEG', hint: 'Maximum quality', flatten: true, encode: c => canvasBlob(c, 'image/jpeg', 1) },
+  png:  { mime: 'image/png',  ext: 'png',  label: 'PNG',  hint: 'Lossless', encode: c => canvasBlob(c, 'image/png') },
+  webp: { mime: 'image/webp', ext: 'webp', label: 'WebP', hint: 'Maximum quality', encode: c => canvasBlob(c, 'image/webp', 1) },
+  tiff: { mime: 'image/tiff', ext: 'tiff', label: 'TIFF', hint: 'Lossless', encode: encodeTIFF },
+  bmp:  { mime: 'image/bmp',  ext: 'bmp',  label: 'BMP',  hint: 'Lossless · white background', flatten: true, encode: encodeBMP },
+  ico:  { mime: 'image/x-icon', ext: 'ico', label: 'ICO', hint: 'Icon up to 256 × 256', maxSide: 256, square: true, encode: encodeICO },
+  pdf:  { mime: 'application/pdf', ext: 'pdf', label: 'PDF', hint: 'One page per image', flatten: true, encode: encodePDF },
 };
 const target = () => FORMATS[fmt.value];
 
@@ -328,8 +328,8 @@ let items = [];
 let run = 0; // bumps on every re-conversion so stale work is dropped
 
 const bytes = (n) => n < 1024 * 1024
-  ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('pt-PT')} KB`
-  : `${(n / 1024 / 1024).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} MB`;
+  ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('en-US')} KB`
+  : `${(n / 1024 / 1024).toLocaleString('en-US', { maximumFractionDigits: 1 })} MB`;
 const esc = (s) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const outName = (it) => it.out && it.out.same ? it.name : it.name.replace(/\.[^.]+$/, '') + '.' + target().ext;
 
@@ -351,17 +351,17 @@ function outRow(it, i) {
   let meta, status = '', cls = '', name = outName(it), thumb = it.url;
   if (it.state === 'error') {
     const nativeOnly = ['image/heic', 'image/heif', 'image/tiff'].includes(it.type);
-    meta = nativeOnly ? 'Abre na app — o protótipo não lê este formato' : 'Não foi possível abrir este ficheiro';
+    meta = nativeOnly ? 'Opens in the app — the prototype can’t read this format' : 'This file couldn’t be opened';
     cls = 'skip'; name = it.name;
   } else if (it.state === 'done') {
     thumb = it.out.thumb;
-    if (it.out.same) meta = `${t.label} · ${bytes(it.out.size)} · já estava neste formato`;
+    if (it.out.same) meta = `${t.label} · ${bytes(it.out.size)} · already in this format`;
     else {
       const pct = Math.round((1 - it.out.size / it.size) * 100);
       meta = `${t.label} · ${bytes(it.out.size)}` + (pct > 0 ? ` · <span class="down">−${pct}%</span>` : '');
     }
     status = CHECK;
-  } else { meta = 'A converter…'; status = '<div class="spinner"></div>'; }
+  } else { meta = 'Converting…'; status = '<div class="spinner"></div>'; }
   return `<div class="row ${cls}" style="animation-delay:${Math.min(i, 8) * 30}ms">
     ${thumbHTML(thumb)}
     <div><div class="name">${esc(name)}</div><div class="meta">${meta}</div></div>
@@ -371,10 +371,10 @@ function outRow(it, i) {
 function render({ input = false, output = true, animate = true } = {}) {
   const n = items.length;
   win.dataset.phase = n ? 'done' : 'empty';
-  $('#count').textContent = n ? `— ${n} ${n === 1 ? 'imagem' : 'imagens'}` : '';
+  $('#count').textContent = n ? `— ${n} ${n === 1 ? 'image' : 'images'}` : '';
   const t = target();
   $('#outTitle').textContent = t.label;
-  $('#placeholder').textContent = `As imagens em ${t.label} aparecem aqui`;
+  $('#placeholder').textContent = `Your ${t.label} images will appear here`;
   $('#hint').textContent = t.hint;
   const ready = items.filter(it => it.state === 'done');
   const busy = items.some(it => it.state === 'working');
@@ -382,7 +382,7 @@ function render({ input = false, output = true, animate = true } = {}) {
   $('#nIn').textContent = n || '';
   $('#nOut').textContent = ready.length || '';
   save.disabled = busy || !ready.length;
-  save.textContent = ready.length > 1 ? `Guardar ${ready.length}` : 'Guardar';
+  save.textContent = ready.length > 1 ? `Save ${ready.length}` : 'Save';
   if (input) listIn.innerHTML = items.map(inRow).join('');
   if (output) listOut.innerHTML = items.map(outRow).join('');
   if (!animate) listOut.querySelectorAll('.row').forEach(r => r.style.animation = 'none');
@@ -565,20 +565,20 @@ async function samples() {
       x.fillStyle = '#1d1d1f'; x.fillRect(320, 80, 420, 28);
       x.fillStyle = '#c7c7cc'; for (let i = 0; i < 10; i++) x.fillRect(320, 140 + i * 32, 600 + (i % 4) * 90, 12);
       x.fillStyle = '#007aff'; x.fillRect(320, 520, 140, 36);
-    }, 'Captura de ecrã 2026-12-14 às 10.32.png'),
+    }, 'Screenshot 2026-12-14 at 10.32.png'),
     make(800, 800, (x, w, h) => {
       x.fillStyle = '#1d1d1f';
       x.beginPath(); x.arc(w / 2, h / 2, 300, 0, Math.PI * 2); x.fill();
       x.fillStyle = '#ffffff';
       x.font = '600 300px -apple-system, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText('S', w / 2, h / 2 + 10);
-    }, 'logotipo.webp', 'image/webp'),
+    }, 'logo.webp', 'image/webp'),
     make(1000, 750, (x, w, h) => {
       const g = x.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, '#9fd3f0'); g.addColorStop(.6, '#e9f4f7'); g.addColorStop(.61, '#e8d6b0'); g.addColorStop(1, '#d9c296');
       x.fillStyle = g; x.fillRect(0, 0, w, h);
       x.fillStyle = '#3f8fb5'; x.fillRect(0, h * .5, w, h * .1);
-    }, 'praia.jpg', 'image/jpeg'),
+    }, 'beach.jpg', 'image/jpeg'),
   ]);
 }
 function setSeg(s) { document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); }

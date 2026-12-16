@@ -18,7 +18,7 @@ func render(scale: CGFloat) -> Data {
                ending: NSColor(srgbRed: 0.93, green: 0.935, blue: 0.945, alpha: 1))!
         .draw(in: NSRect(origin: .zero, size: size), angle: -90)
 
-    // Arrow from the app to Aplicações (icons sit at y = 190 from the top)
+    // Arrow from the app to Applications (icons sit at y = 190 from the top)
     let y = size.height - 190
     let arrow = NSBezierPath()
     arrow.move(to: NSPoint(x: 262, y: y)); arrow.line(to: NSPoint(x: 372, y: y))
@@ -37,9 +37,9 @@ func render(scale: CGFloat) -> Data {
         NSAttributedString(string: s, attributes: attrs)
             .draw(in: NSRect(x: 40, y: canvasHeight - y - size * 1.4, width: 560, height: size * 1.6))
     }
-    text("Arraste o Swaprr para a pasta Aplicações", size: 15, weight: .medium, alpha: 0.75, y: 290)
-    text("Se o macOS avisar na primeira abertura, vá a", size: 11, weight: .regular, alpha: 0.45, y: 325)
-    text("Definições do Sistema › Privacidade e Segurança › Abrir mesmo assim", size: 11, weight: .regular, alpha: 0.45, y: 341)
+    text("Drag Swaprr to the Applications folder", size: 15, weight: .medium, alpha: 0.75, y: 290)
+    text("If macOS warns you the first time you open it, go to", size: 11, weight: .regular, alpha: 0.45, y: 325)
+    text("System Settings › Privacy & Security › Open Anyway", size: 11, weight: .regular, alpha: 0.45, y: 341)
 
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!

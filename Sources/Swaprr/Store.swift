@@ -124,7 +124,7 @@ final class Store {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
         panel.allowedContentTypes = [.image]
-        panel.prompt = "Adicionar"
+        panel.prompt = "Add"
         if panel.runModal() == .OK { add(panel.urls) }
     }
 
@@ -238,8 +238,8 @@ final class Store {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
-        panel.prompt = "Guardar aqui"
-        panel.message = "Não foi possível guardar junto aos originais. Escolha outra pasta."
+        panel.prompt = "Save Here"
+        panel.message = "Swaprr couldn’t save next to the originals. Choose another folder."
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         for item in list {
             guard let output = item.output else { continue }
@@ -252,7 +252,7 @@ final class Store {
         NSWorkspace.shared.activateFileViewerSelecting(savedURLs)
     }
 
-    /// "foto.png", then "foto 2.png", "foto 3.png"… like Finder.
+    /// "photo.png", then "photo 2.png", "photo 3.png"… like Finder.
     private func availableURL(in folder: URL, name: String) -> URL {
         let base = (name as NSString).deletingPathExtension, ext = (name as NSString).pathExtension
         var candidate = folder.appendingPathComponent(name)

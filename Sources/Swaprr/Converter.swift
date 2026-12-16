@@ -28,8 +28,8 @@ enum Converter {
         case unreadable, encodeFailed
         var errorDescription: String? {
             switch self {
-            case .unreadable: "Não foi possível abrir este ficheiro"
-            case .encodeFailed: "Não foi possível converter esta imagem"
+            case .unreadable: "This file couldn’t be opened"
+            case .encodeFailed: "This image couldn’t be converted"
             }
         }
     }

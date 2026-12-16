@@ -13,7 +13,7 @@ ARCHS=(arm64 x86_64)
 
 # 1. libwebp, universal (macOS reads WebP but can't write it)
 if [ ! -f "$WEBP/.universal-$WEBP_VERSION" ]; then
-  echo "→ A compilar libwebp $WEBP_VERSION…"
+  echo "→ Building libwebp $WEBP_VERSION…"
   [ -d "$WEBP" ] || git clone --quiet --depth 1 --branch "$WEBP_VERSION" https://github.com/webmproject/libwebp "$WEBP"
   make -s -C "$WEBP" -f makefile.unix clean >/dev/null 2>&1 || true
   make -s -C "$WEBP" -f makefile.unix -j8 src/libwebp.a sharpyuv/libsharpyuv.a \
@@ -23,7 +23,7 @@ fi
 
 # 2. The app, once per architecture, then glued together
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
-echo "→ A compilar Swaprr $VERSION…"
+echo "→ Building Swaprr $VERSION…"
 mkdir -p build/obj
 SLICES=()
 for arch in "${ARCHS[@]}"; do

@@ -27,8 +27,8 @@ enum ImageFormat: String, CaseIterable, Identifiable {
 
     var menuLabel: String {
         switch self {
-        case .ico: "ICO (ícone Windows)"
-        case .icns: "ICNS (ícone Mac)"
+        case .ico: "ICO (Windows icon)"
+        case .icns: "ICNS (Mac icon)"
         default: label
         }
     }
@@ -73,12 +73,12 @@ enum ImageFormat: String, CaseIterable, Identifiable {
 
     var hint: String {
         switch self {
-        case .jpeg, .heic, .avif: "Qualidade máxima"
-        case .png, .tiff, .webp, .bmp: "Sem perdas"
-        case .gif: "Até 256 cores"
-        case .ico: "Ícone de 256 × 256"
-        case .icns: "Ícone de 512 × 512"
-        case .pdf: "Uma página por imagem"
+        case .jpeg, .heic, .avif: "Maximum quality"
+        case .png, .tiff, .webp, .bmp: "Lossless"
+        case .gif: "Up to 256 colors"
+        case .ico: "256 × 256 icon"
+        case .icns: "512 × 512 icon"
+        case .pdf: "One page per image"
         }
     }
 }

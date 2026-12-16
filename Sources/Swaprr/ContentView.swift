@@ -40,18 +40,18 @@ struct ContentView: View {
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if !store.items.isEmpty {
-                    Button("Adicionar imagens", systemImage: "plus") { store.chooseFiles() }
-                        .help("Adicionar imagens")
+                    Button("Add Images", systemImage: "plus") { store.chooseFiles() }
+                        .help("Add images")
                     if store.selection.isEmpty {
-                        Button("Limpar", systemImage: "trash") { store.clear() }
-                            .help("Limpar a lista")
+                        Button("Clear", systemImage: "trash") { store.clear() }
+                            .help("Clear the list")
                     } else {
-                        Button("Remover selecionadas", systemImage: "trash") { store.removeSelected() }
-                            .help("Remover as imagens selecionadas (⌫)")
+                        Button("Remove Selected", systemImage: "trash") { store.removeSelected() }
+                            .help("Remove the selected images (⌫)")
                     }
                 }
                 Menu {
-                    Picker("Tema", selection: $store.theme) {
+                    Picker("Appearance", selection: $store.theme) {
                         ForEach(Theme.allCases) { theme in
                             Label(theme.label, systemImage: theme.symbol).tag(theme)
                         }
@@ -59,10 +59,10 @@ struct ContentView: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 } label: {
-                    Label("Tema", systemImage: store.theme.symbol)
+                    Label("Appearance", systemImage: store.theme.symbol)
                 }
                 .menuIndicator(.hidden)
-                .help("Tema: \(store.theme.label)")
+                .help("Appearance: \(store.theme.label)")
             }
         }
     }
@@ -70,8 +70,8 @@ struct ContentView: View {
     private var subtitle: String {
         switch store.items.count {
         case 0: ""
-        case 1: "1 imagem"
-        case let n: "\(n) imagens"
+        case 1: "1 image"
+        case let n: "\(n) images"
         }
     }
 }
@@ -86,7 +86,7 @@ private struct OriginalsPanel: View {
         if store.items.isEmpty {
             DropZone(isTargeted: isDropTargeted)
         } else {
-            Panel(title: "Originais", count: store.items.count, detail: selectionDetail,
+            Panel(title: "Originals", count: store.items.count, detail: selectionDetail,
                   highlighted: isDropTargeted, onBackgroundTap: { store.selection = [] }) {
                 ForEach(store.items) { item in
                     let selected = store.selection.contains(item.id)
@@ -94,15 +94,15 @@ private struct OriginalsPanel: View {
                              meta: originalMeta(item), selected: selected)
                         .onTapGesture { store.select(item, modifiers: NSEvent.modifierFlags) }
                         .contextMenu {
-                            Button("Mostrar no Finder") {
+                            Button("Show in Finder") {
                                 let urls = selected ? store.selectedItems.map(\.url) : [item.url]
                                 NSWorkspace.shared.activateFileViewerSelecting(urls)
                             }
                             Divider()
                             if selected && store.selection.count > 1 {
-                                Button("Remover \(store.selection.count) da lista") { store.removeSelected() }
+                                Button("Remove \(store.selection.count) from List") { store.removeSelected() }
                             } else {
-                                Button("Remover da lista") { store.remove([item.id]) }
+                                Button("Remove from List") { store.remove([item.id]) }
                             }
                         }
                 }
@@ -113,8 +113,8 @@ private struct OriginalsPanel: View {
     private var selectionDetail: String? {
         switch store.selection.count {
         case 0: nil
-        case 1: "1 selecionada"
-        case let n: "\(n) selecionadas"
+        case 1: "1 selected"
+        case let n: "\(n) selected"
         }
     }
 
@@ -123,7 +123,7 @@ private struct OriginalsPanel: View {
             if case .failed = item.state {
                 return Text(item.url.pathExtension.uppercased() + " · " + bytes(Converter.fileSize(item.url)))
             }
-            return Text("A ler…")
+            return Text("Reading…")
         }
         return Text("\(info.label) · \(bytes(Converter.fileSize(item.url))) · \(info.width) × \(info.height)")
     }
@@ -138,7 +138,7 @@ private struct ConvertedPanel: View {
                 EmptyView()
             }
             .overlay {
-                Text("As imagens em \(store.format.label) aparecem aqui")
+                Text("Your \(store.format.label) images will appear here")
                     .font(.system(size: 12))
                     .foregroundStyle(.tertiary)
                     .padding(24)
@@ -160,7 +160,7 @@ private struct ConvertedRow: View {
     var body: some View {
         switch item.state {
         case .reading, .converting:
-            ImageRow(hoverKey: hoverKey, thumbnail: item.info?.thumbnail, name: convertedName, meta: Text("A converter…"),
+            ImageRow(hoverKey: hoverKey, thumbnail: item.info?.thumbnail, name: convertedName, meta: Text("Converting…"),
                      status: { ProgressView().controlSize(.small) })
         case .failed(let message):
             ImageRow(hoverKey: hoverKey, thumbnail: item.info?.thumbnail, name: item.name, meta: Text(message), dimmed: true,
@@ -178,7 +178,7 @@ private struct ConvertedRow: View {
                 .onDrag { NSItemProvider(contentsOf: item.savedURL ?? output.url) ?? NSItemProvider() }
                 .contextMenu {
                     if let saved = item.savedURL {
-                        Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([saved]) }
+                        Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([saved]) }
                     }
                 }
         }
@@ -192,8 +192,8 @@ private struct ConvertedRow: View {
 
     private func meta(_ output: Converter.Output) -> Text {
         let base = Text("\(format.label) · \(bytes(output.byteCount))")
-        if output.alreadyInFormat { return base + Text(" · já estava neste formato") }
-        if item.savedURL != nil { return base + Text(" · guardada") }
+        if output.alreadyInFormat { return base + Text(" · already in this format") }
+        if item.savedURL != nil { return base + Text(" · saved") }
         let original = Converter.fileSize(item.url)
         guard original > 0 else { return base }
         let change = Int((1 - Double(output.byteCount) / Double(original)) * 100)
@@ -263,13 +263,13 @@ private struct DropZone: View {
                 .foregroundStyle(isTargeted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
                 .offset(y: isTargeted ? -3 : 0)
                 .padding(.bottom, 14)
-            Text("Arraste imagens para aqui")
+            Text("Drop images here")
                 .font(.system(size: 14, weight: .semibold))
-            Text("Qualquer imagem, pode misturar formatos")
+            Text("Any image — mix formats freely")
                 .font(.system(size: 12))
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
-            Button("Escolher ficheiros…") { store.chooseFiles() }
+            Button("Choose Files…") { store.chooseFiles() }
                 .buttonStyle(.link)
                 .padding(.top, 12)
         }
@@ -390,12 +390,12 @@ private struct FooterBar: View {
     var body: some View {
         @Bindable var store = store
         HStack(spacing: 10) {
-            Text("Converter para").foregroundStyle(.secondary)
-            Picker("Converter para", selection: $store.format) {
-                Section("Mais usados") {
+            Text("Convert to").foregroundStyle(.secondary)
+            Picker("Convert to", selection: $store.format) {
+                Section("Popular") {
                     ForEach(ImageFormat.common) { Text($0.menuLabel).tag($0) }
                 }
-                Section("Outros") {
+                Section("More") {
                     ForEach(ImageFormat.other) { Text($0.menuLabel).tag($0) }
                 }
             }
@@ -418,17 +418,17 @@ private struct FooterBar: View {
     }
 
     private var hint: String {
-        if store.allAlreadyInFormat { return "Já estão todas em \(store.format.label)" }
-        if !store.isBusy, store.unsavedCount == 0, !store.savedURLs.isEmpty { return "Guardadas junto aos originais" }
+        if store.allAlreadyInFormat { return "All already in \(store.format.label)" }
+        if !store.isBusy, store.unsavedCount == 0, !store.savedURLs.isEmpty { return "Saved next to the originals" }
         return store.format.hint
     }
 
     private var buttonTitle: String {
         let unsaved = store.unsavedCount
         if store.isBusy || unsaved > 0 || store.savedURLs.isEmpty {
-            return unsaved > 1 ? "Guardar \(unsaved)" : "Guardar"
+            return unsaved > 1 ? "Save \(unsaved)" : "Save"
         }
-        return "Mostrar no Finder"
+        return "Show in Finder"
     }
 }
 

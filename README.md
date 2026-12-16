@@ -1,50 +1,46 @@
 # Swaprr
 
-Uma app de Mac para trocar o formato de imagens sem perder qualidade.
-Arraste imagens para a esquerda, escolha o formato e as convertidas aparecem à direita.
+A Mac app that changes the format of your images without losing quality.
+Drop images on the left, pick a format, and the converted files appear on the right.
 
-- **Entrada:** qualquer imagem que o macOS abra — JPEG, PNG, WebP, HEIC, TIFF, GIF, AVIF… — e pode misturar formatos.
-- **Saída:** JPEG, PNG, HEIC, WebP, AVIF, TIFF, GIF, BMP, ICO, ICNS e PDF.
-- PNG, TIFF, WebP e BMP são sem perdas; JPEG, HEIC e AVIF saem na qualidade máxima.
-- A orientação da câmara é aplicada e os metadados (EXIF, GPS) acompanham a imagem.
-- Uma imagem que já está no formato escolhido não é recomprimida.
-- Os ficheiros são guardados junto aos originais, sem nunca substituir nada.
+**[⬇ Download the latest version](https://github.com/Bernardinhoooo/Swaprr/releases/latest)**
 
-## Instalar
+- **In:** any image macOS can open — JPEG, PNG, WebP, HEIC, TIFF, GIF, AVIF… — and you can mix formats.
+- **Out:** JPEG, PNG, HEIC, WebP, AVIF, TIFF, GIF, BMP, ICO, ICNS and PDF.
+- PNG, TIFF, WebP and BMP are lossless; JPEG, HEIC and AVIF are saved at maximum quality.
+- Camera orientation is applied and metadata (EXIF, GPS) travels with the image.
+- An image that's already in the chosen format is never re-compressed.
+- Files are saved next to the originals, and nothing is ever overwritten.
+- Automatic, light or dark appearance.
 
-1. Abra o `Swaprr-<versão>.dmg`.
-2. Arraste o **Swaprr** para a pasta **Aplicações**.
-3. Abra o Swaprr. Como a app ainda não está assinada pela Apple, o macOS avisa na primeira vez:
-   carregue em **Concluído**, vá a **Definições do Sistema › Privacidade e Segurança** e, em baixo,
-   carregue em **Abrir mesmo assim**. Só é preciso uma vez.
+## Install
 
-Funciona em Macs com Apple Silicon e Intel, com macOS 14 ou mais recente.
+1. Go to [Releases](https://github.com/Bernardinhoooo/Swaprr/releases/latest) and download **Swaprr-<version>.dmg** under *Assets*.
+2. Open it and drag **Swaprr** into the **Applications** folder.
+3. Open Swaprr. Because the app isn't signed by Apple yet, macOS warns you the first time:
+   click **Done**, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+   You only need to do this once.
 
-## Criar o instalador
+Works on Apple Silicon and Intel Macs running macOS 14 or later.
 
-```bash
-scripts/make-dmg.sh
-```
+## Build
 
-O ficheiro fica em `build/Swaprr-<versão>.dmg` (a versão vem do `Resources/Info.plist`).
-
-## Compilar
-
-Precisa só das Command Line Tools do Xcode (`xcode-select --install`).
+Only the Xcode Command Line Tools are needed (`xcode-select --install`).
 
 ```bash
-scripts/build-app.sh --open
+scripts/build-app.sh --open   # builds build/Swaprr.app (Apple Silicon + Intel)
+scripts/make-dmg.sh           # builds build/Swaprr-<version>.dmg
 ```
 
-A app fica em `build/Swaprr.app`, para Apple Silicon e Intel. Na primeira vez o script descarrega e compila a
-[libwebp](https://chromium.googlesource.com/webm/libwebp), porque o macOS lê WebP mas não o consegue gravar.
+The first build downloads and compiles [libwebp](https://chromium.googlesource.com/webm/libwebp),
+because macOS can read WebP but can't write it. The version number lives in `Resources/Info.plist`.
 
-## Estrutura
+## Project layout
 
-| Pasta | O quê |
+| Folder | What's in it |
 | --- | --- |
-| `Sources/Swaprr` | A app em SwiftUI: interface (`ContentView`), estado (`Store`) e conversão (`Converter`) |
-| `Resources` | `Info.plist` e ícone |
-| `scripts` | Compilar a app e gerar o ícone |
-| `vendor/CWebP` | Ponte entre o Swift e a libwebp |
-| `design` | O protótipo HTML do design |
+| `Sources/Swaprr` | The SwiftUI app: interface (`ContentView`), state (`Store`), conversion (`Converter`) |
+| `Resources` | `Info.plist` and the light and dark icons |
+| `scripts` | Build the app, the installer and the icons |
+| `vendor/CWebP` | Bridge between Swift and libwebp |
+| `design` | The original HTML design prototype |
