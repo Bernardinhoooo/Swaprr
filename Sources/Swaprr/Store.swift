@@ -50,6 +50,15 @@ final class Store {
     var isDropTargeted = false
     var hoveredRow: String?
 
+    var theme: Theme = .saved {
+        didSet { theme.save(); applyTheme() }
+    }
+
+    func applyTheme() {
+        NSApp.appearance = theme.appearance
+        DockIcon.update()
+    }
+
     var format: ImageFormat = .jpeg {
         didSet { if format != oldValue { reconvertAll() } }
     }

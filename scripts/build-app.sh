@@ -34,7 +34,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 mv build/Swaprr "$APP/Contents/MacOS/Swaprr"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-[ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
+cp Resources/AppIcon.icns Resources/AppIcon-Dark.icns "$APP/Contents/Resources/"
 codesign --force --sign - "$APP" 2>/dev/null
 echo "✓ $APP"
 

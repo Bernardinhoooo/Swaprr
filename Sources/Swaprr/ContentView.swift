@@ -38,8 +38,8 @@ struct ContentView: View {
         .navigationTitle("Swaprr")
         .navigationSubtitle(subtitle)
         .toolbar {
-            if !store.items.isEmpty {
-                ToolbarItemGroup(placement: .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
+                if !store.items.isEmpty {
                     Button("Adicionar imagens", systemImage: "plus") { store.chooseFiles() }
                         .help("Adicionar imagens")
                     if store.selection.isEmpty {
@@ -50,6 +50,19 @@ struct ContentView: View {
                             .help("Remover as imagens selecionadas (⌫)")
                     }
                 }
+                Menu {
+                    Picker("Tema", selection: $store.theme) {
+                        ForEach(Theme.allCases) { theme in
+                            Label(theme.label, systemImage: theme.symbol).tag(theme)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } label: {
+                    Label("Tema", systemImage: store.theme.symbol)
+                }
+                .menuIndicator(.hidden)
+                .help("Tema: \(store.theme.label)")
             }
         }
     }

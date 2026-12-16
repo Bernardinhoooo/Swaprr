@@ -39,8 +39,15 @@ struct SwaprrApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var appearanceObservation: NSKeyValueObservation?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        MainActor.assumeIsolated { Store.shared.applyTheme() }
+        // Keep the Dock icon in step when the Mac switches light/dark by itself.
+        appearanceObservation = NSApp.observe(\.effectiveAppearance) { _, _ in
+            Task { @MainActor in DockIcon.update() }
+        }
         NSApp.activate()
     }
 
