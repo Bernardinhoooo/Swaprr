@@ -19,7 +19,7 @@ struct ContentView: View {
                 ConvertedPanel()
             }
             .padding(.horizontal, 16)
-            .padding(.top, 4)
+            .padding(.top, 14)
             .padding(.bottom, 16)
 
             Divider()
@@ -42,8 +42,13 @@ struct ContentView: View {
                 ToolbarItemGroup(placement: .primaryAction) {
                     Button("Adicionar imagens", systemImage: "plus") { store.chooseFiles() }
                         .help("Adicionar imagens")
-                    Button("Limpar", systemImage: "trash") { store.clear() }
-                        .help("Limpar a lista")
+                    if store.selection.isEmpty {
+                        Button("Limpar", systemImage: "trash") { store.clear() }
+                            .help("Limpar a lista")
+                    } else {
+                        Button("Remover selecionadas", systemImage: "trash") { store.removeSelected() }
+                            .help("Remover as imagens selecionadas (⌫)")
+                    }
                 }
             }
         }
@@ -68,17 +73,35 @@ private struct OriginalsPanel: View {
         if store.items.isEmpty {
             DropZone(isTargeted: isDropTargeted)
         } else {
-            Panel(title: "Originais", count: store.items.count, highlighted: isDropTargeted) {
+            Panel(title: "Originais", count: store.items.count, detail: selectionDetail,
+                  highlighted: isDropTargeted, onBackgroundTap: { store.selection = [] }) {
                 ForEach(store.items) { item in
-                    ImageRow(hoverKey: "in-\(item.id)", thumbnail: item.info?.thumbnail, name: item.name, meta: originalMeta(item))
+                    let selected = store.selection.contains(item.id)
+                    ImageRow(hoverKey: "in-\(item.id)", thumbnail: item.info?.thumbnail, name: item.name,
+                             meta: originalMeta(item), selected: selected)
+                        .onTapGesture { store.select(item, modifiers: NSEvent.modifierFlags) }
                         .contextMenu {
                             Button("Mostrar no Finder") {
-                                NSWorkspace.shared.activateFileViewerSelecting([item.url])
+                                let urls = selected ? store.selectedItems.map(\.url) : [item.url]
+                                NSWorkspace.shared.activateFileViewerSelecting(urls)
                             }
-                            Button("Remover da lista") { store.remove(item) }
+                            Divider()
+                            if selected && store.selection.count > 1 {
+                                Button("Remover \(store.selection.count) da lista") { store.removeSelected() }
+                            } else {
+                                Button("Remover da lista") { store.remove([item.id]) }
+                            }
                         }
                 }
             }
+        }
+    }
+
+    private var selectionDetail: String? {
+        switch store.selection.count {
+        case 0: nil
+        case 1: "1 selecionada"
+        case let n: "\(n) selecionadas"
         }
     }
 
@@ -169,7 +192,9 @@ private struct ConvertedRow: View {
 private struct Panel<Content: View>: View {
     let title: String?
     let count: Int
+    var detail: String? = nil
     var highlighted = false
+    var onBackgroundTap: (() -> Void)? = nil
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -178,7 +203,9 @@ private struct Panel<Content: View>: View {
                 HStack {
                     Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                     Spacer()
-                    if count > 0 {
+                    if let detail {
+                        Text(detail).font(.system(size: 11)).monospacedDigit().foregroundStyle(.secondary)
+                    } else if count > 0 {
                         Text("\(count)").font(.system(size: 11)).monospacedDigit().foregroundStyle(.tertiary)
                     }
                 }
@@ -190,6 +217,11 @@ private struct Panel<Content: View>: View {
                     .padding(.horizontal, 6)
                     .padding(.bottom, 6)
                     .animation(.spring(duration: 0.3, bounce: 0), value: count)
+                // Clicking the empty space under the list clears the selection.
+                Color.clear
+                    .frame(maxWidth: .infinity, minHeight: 60)
+                    .contentShape(Rectangle())
+                    .onTapGesture { onBackgroundTap?() }
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -250,12 +282,14 @@ private struct ImageRow<Status: View>: View {
     let name: String
     let meta: Text
     var dimmed = false
+    var selected = false
     let hoverKey: String
     @ViewBuilder var status: () -> Status
     @Environment(Store.self) private var store
 
-    init(hoverKey: String, thumbnail: CGImage?, name: String, meta: Text, dimmed: Bool = false,
+    init(hoverKey: String, thumbnail: CGImage?, name: String, meta: Text, dimmed: Bool = false, selected: Bool = false,
          @ViewBuilder status: @escaping () -> Status = { EmptyView() }) {
+        self.selected = selected
         self.hoverKey = hoverKey
         self.thumbnail = thumbnail
         self.name = name
@@ -270,12 +304,13 @@ private struct ImageRow<Status: View>: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(name)
                     .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(selected ? Color.white : Color.primary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 meta
                     .font(.system(size: 11))
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(selected ? AnyShapeStyle(Color.white.opacity(0.8)) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
@@ -287,7 +322,8 @@ private struct ImageRow<Status: View>: View {
         .opacity(dimmed ? 0.6 : 1)
         .background(
             RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(store.hoveredRow == hoverKey ? Color.primary.opacity(0.05) : .clear)
+                .fill(selected ? Color.accentColor
+                      : store.hoveredRow == hoverKey ? Color.primary.opacity(0.05) : .clear)
         )
         .contentShape(Rectangle())
         .onHover { inside in

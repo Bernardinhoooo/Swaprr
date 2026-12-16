@@ -119,13 +119,48 @@ final class Store {
         if panel.runModal() == .OK { add(panel.urls) }
     }
 
-    func remove(_ item: Item) {
-        items.removeAll { $0.id == item.id }
+    // MARK: Selection (originals panel)
+
+    var selection: Set<UUID> = []
+    /// Where a ⇧-click range starts, like in Finder.
+    private var anchor: UUID?
+
+    var selectedItems: [Item] { items.filter { selection.contains($0.id) } }
+
+    /// Click selects one, ⌘-click toggles, ⇧-click extends a range.
+    func select(_ item: Item, modifiers: NSEvent.ModifierFlags) {
+        if modifiers.contains(.command) {
+            if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
+            anchor = item.id
+        } else if modifiers.contains(.shift),
+                  let anchor, let from = items.firstIndex(where: { $0.id == anchor }),
+                  let to = items.firstIndex(where: { $0.id == item.id }) {
+            selection = Set(items[min(from, to)...max(from, to)].map(\.id))
+        } else {
+            selection = [item.id]
+            anchor = item.id
+        }
+    }
+
+    func selectAll() {
+        selection = Set(items.map(\.id))
+    }
+
+    func remove(_ ids: Set<UUID>) {
+        items.removeAll { ids.contains($0.id) }
+        selection.subtract(ids)
+        if let anchor, ids.contains(anchor) { self.anchor = nil }
+        if items.isEmpty { clear() }
+    }
+
+    func removeSelected() {
+        remove(selection)
     }
 
     func clear() {
         generation += 1
         items = []
+        selection = []
         try? FileManager.default.removeItem(at: workFolder)
     }
 

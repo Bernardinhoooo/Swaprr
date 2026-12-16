@@ -25,6 +25,15 @@ struct SwaprrApp: App {
                     .keyboardShortcut("r")
                     .disabled(store.savedURLs.isEmpty)
             }
+            // No text fields in Swaprr, so Edit only needs list commands.
+            CommandGroup(replacing: .pasteboard) {
+                Button("Selecionar tudo") { store.selectAll() }
+                    .keyboardShortcut("a")
+                    .disabled(store.items.isEmpty)
+                Button("Remover da lista") { store.removeSelected() }
+                    .keyboardShortcut(.delete, modifiers: [])
+                    .disabled(store.selection.isEmpty)
+            }
         }
     }
 }
