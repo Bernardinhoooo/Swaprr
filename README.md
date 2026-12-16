@@ -10,6 +10,24 @@ Arraste imagens para a esquerda, escolha o formato e as convertidas aparecem à 
 - Uma imagem que já está no formato escolhido não é recomprimida.
 - Os ficheiros são guardados junto aos originais, sem nunca substituir nada.
 
+## Instalar
+
+1. Abra o `Swaprr-<versão>.dmg`.
+2. Arraste o **Swaprr** para a pasta **Aplicações**.
+3. Abra o Swaprr. Como a app ainda não está assinada pela Apple, o macOS avisa na primeira vez:
+   carregue em **Concluído**, vá a **Definições do Sistema › Privacidade e Segurança** e, em baixo,
+   carregue em **Abrir mesmo assim**. Só é preciso uma vez.
+
+Funciona em Macs com Apple Silicon e Intel, com macOS 14 ou mais recente.
+
+## Criar o instalador
+
+```bash
+scripts/make-dmg.sh
+```
+
+O ficheiro fica em `build/Swaprr-<versão>.dmg` (a versão vem do `Resources/Info.plist`).
+
 ## Compilar
 
 Precisa só das Command Line Tools do Xcode (`xcode-select --install`).
@@ -18,7 +36,7 @@ Precisa só das Command Line Tools do Xcode (`xcode-select --install`).
 scripts/build-app.sh --open
 ```
 
-A app fica em `build/Swaprr.app`. Na primeira vez o script descarrega e compila a
+A app fica em `build/Swaprr.app`, para Apple Silicon e Intel. Na primeira vez o script descarrega e compila a
 [libwebp](https://chromium.googlesource.com/webm/libwebp), porque o macOS lê WebP mas não o consegue gravar.
 
 ## Estrutura
