@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swaprr — design</title>
+<style>
+  :root {
+    --desk: #e8e8eb;
+    --win: #f5f5f6;
+    --win-edge: rgba(0,0,0,.16);
+    --panel: rgba(0,0,0,.035);
+    --panel-edge: rgba(0,0,0,.06);
+    --text: #1d1d1f;
+    --text-2: #6e6e73;
+    --text-3: #a1a1a6;
+    --sep: rgba(0,0,0,.07);
+    --fill-2: rgba(0,0,0,.06);
+    --control: #ffffff;
+    --control-edge: rgba(0,0,0,.12);
+    --accent: #007aff;
+    --accent-press: #0062cc;
+    --accent-soft: rgba(0,122,255,.08);
+    --green: #28a745;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --desk: #161618;
+      --win: #2a2a2c;
+      --win-edge: rgba(255,255,255,.13);
+      --panel: rgba(255,255,255,.045);
+      --panel-edge: rgba(255,255,255,.06);
+      --text: #f5f5f7;
+      --text-2: #98989d;
+      --text-3: #6e6e73;
+      --sep: rgba(255,255,255,.07);
+      --fill-2: rgba(255,255,255,.08);
+      --control: #48484a;
+      --control-edge: rgba(255,255,255,.06);
+      --accent: #0a84ff;
+      --accent-press: #0070e0;
+      --accent-soft: rgba(10,132,255,.13);
+      --green: #32d74b;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    color: var(--text);
+    background: var(--desk);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 32px; padding: 48px 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ───────── Window ───────── */
+  .window {
+    width: 760px; height: 480px;
+    background: var(--win);
+    border-radius: 12px;
+    box-shadow: 0 0 0 .5px var(--win-edge), 0 24px 64px rgba(0,0,0,.24), 0 6px 16px rgba(0,0,0,.10);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .titlebar { height: 52px; flex: none; display: flex; align-items: center; padding: 0 14px 0 20px; position: relative; }
+  .lights { display: flex; gap: 8px; }
+  .lights span { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.15); }
+  .lights span:nth-child(1) { background: #ff5f57; }
+  .lights span:nth-child(2) { background: #febc2e; }
+  .lights span:nth-child(3) { background: #28c840; }
+  .title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  .title small { font-weight: 400; font-size: 13px; color: var(--text-2); margin-left: 4px; }
+  .tools { margin-left: auto; display: flex; gap: 2px; transition: opacity .18s ease; }
+  .window[data-phase="empty"] .tools { opacity: 0; pointer-events: none; }
+
+  .icon-btn {
+    width: 28px; height: 24px; border-radius: 6px; display: grid; place-items: center;
+    border: 0; background: transparent; color: var(--text-2); cursor: default;
+  }
+  .icon-btn:hover { background: var(--fill-2); color: var(--text); }
+  .icon-btn:active { transform: scale(.94); transition: transform 80ms ease-out; }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  /* ───────── Panels ───────── */
+  .stage {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    padding: 4px 16px 16px;
+  }
+  .panel {
+    min-height: 0;
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--panel-edge);
+    display: flex; flex-direction: column;
+    position: relative;
+    transition: background-color .15s ease, box-shadow .15s ease;
+  }
+  .panel-head {
+    flex: none; height: 34px; padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 600; color: var(--text-2);
+  }
+  .panel-head .n { font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .window[data-phase="empty"] .panel-head { visibility: hidden; }
+
+  .arrow { display: grid; place-items: center; color: var(--text-3); transition: color .25s ease; }
+  .arrow svg { width: 22px; height: 22px; transition: transform .45s cubic-bezier(.2,.9,.25,1); }
+  .window[data-phase="done"] .arrow { color: var(--text-2); }
+  .window.working .arrow svg { transform: translateX(3px); }
+
+  /* empty / drop state of the left panel */
+  .drop {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    border-radius: 10px;
+    border: 1.5px dashed var(--control-edge);
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .window:not([data-phase="empty"]) .drop { display: none; }
+  .window.dragging .drop { border-color: var(--accent); background: var(--accent-soft); }
+  .window.dragging:not([data-phase="empty"]) .panel.in { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
+  .drop-glyph { width: 48px; height: 48px; color: var(--text-3); margin-bottom: 12px; transition: color .15s ease, transform .35s cubic-bezier(.2,.9,.25,1); }
+  .window.dragging .drop-glyph { color: var(--accent); transform: translateY(-3px); }
+  .drop h2 { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .drop p { color: var(--text-2); margin-top: 2px; font-size: 12px; }
+  .link { margin-top: 12px; border: 0; background: none; padding: 0; color: var(--accent); font: inherit; cursor: default; }
+  .link:hover { text-decoration: underline; }
+
+  .placeholder {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 24px; color: var(--text-3); font-size: 12px;
+  }
+  .window:not([data-phase="empty"]) .placeholder { display: none; }
+
+  .list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px 6px; }
+
+  .row {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+    padding: 7px 8px; border-radius: 7px; position: relative;
+    animation: rowIn .32s cubic-bezier(.2,.9,.25,1) both;
+  }
+  .row + .row::before { content: ""; position: absolute; top: 0; left: 52px; right: 8px; border-top: 1px solid var(--sep); }
+  .row:hover { background: var(--fill-2); }
+  .row:hover::before, .row:hover + .row::before { opacity: 0; }
+  @keyframes rowIn { from { opacity: 0; transform: translateX(-6px); } }
+  .out .row { animation-name: rowInOut; }
+  @keyframes rowInOut { from { opacity: 0; transform: translateX(-10px); } }
+
+  .thumb {
+    width: 34px; height: 34px; border-radius: 5px; object-fit: cover;
+    background: conic-gradient(var(--fill-2) 25%, transparent 0 50%, var(--fill-2) 0 75%, transparent 0) 0 0 / 8px 8px;
+    box-shadow: 0 0 0 .5px var(--control-edge);
+  }
+  .row > div { min-width: 0; }
+  .thumb.ghost { background: var(--fill-2); }
+  .name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { color: var(--text-2); font-size: 11px; margin-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta .down { color: var(--green); }
+  .row.skip { opacity: .55; }
+
+  .status { width: 18px; height: 18px; display: grid; place-items: center; }
+  .status svg { width: 16px; height: 16px; }
+  .status .check { color: var(--green); animation: pop .4s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+  .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--fill-2); border-top-color: var(--text-2); animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ───────── Footer ───────── */
+  .footer {
+    flex: none; height: 52px; border-top: 1px solid var(--sep);
+    display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  }
+  .footer > * { white-space: nowrap; flex: none; }
+  .footer .spacer { flex: 1; }
+  .footer label { color: var(--text-2); }
+  .popup { position: relative; }
+  .popup select {
+    appearance: none; -webkit-appearance: none; font: inherit; color: var(--text);
+    height: 24px; padding: 0 26px 0 10px; border-radius: 6px; border: 0;
+    background: var(--control); box-shadow: 0 0 0 .5px var(--control-edge), 0 1px 1.5px rgba(0,0,0,.07);
+  }
+  .popup::after {
+    content: ""; position: absolute; right: 4px; top: 4px; width: 16px; height: 16px; border-radius: 4px;
+    background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 6.5 8 4l2.5 2.5M5.5 9.5 8 12l2.5-2.5'/%3E%3C/svg%3E") center/12px no-repeat;
+    pointer-events: none;
+  }
+  .hint { color: var(--text-3); font-size: 11px; }
+
+  .btn {
+    height: 28px; padding: 0 16px; border-radius: 7px; border: 0;
+    font: inherit; font-weight: 500; background: var(--accent); color: #fff;
+    box-shadow: 0 1px 1.5px rgba(0,0,0,.12), inset 0 .5px 0 rgba(255,255,255,.2);
+    cursor: default; transition: opacity .15s ease, background-color .1s ease;
+  }
+  .btn:active { background: var(--accent-press); transform: scale(.97); transition: transform 90ms ease-out; }
+  .btn:disabled { opacity: .35; }
+  .btn:disabled:active { transform: none; background: var(--accent); }
+
+  /* ───────── Review switcher (not part of the app) ───────── */
+  .review { display: flex; align-items: center; gap: 12px; color: var(--text-2); font-size: 12px; }
+  .seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--fill-2); }
+  .seg button { font: inherit; border: 0; background: transparent; color: var(--text); height: 22px; padding: 0 12px; border-radius: 6px; cursor: default; }
+  .seg button[aria-pressed="true"] { background: var(--control); box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 0 0 .5px var(--control-edge); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row, .out .row, .status .check { animation: fadeOnly .2s ease both; }
+    .window.dragging .drop-glyph, .window.working .arrow svg { transform: none; }
+    @keyframes fadeOnly { from { opacity: 0; } }
+  }
+</style>
+</head>
+<body>
+
+<div class="window" id="win" data-phase="empty">
+  <div class="titlebar">
+    <div class="lights"><span></span><span></span><span></span></div>
+    <div class="title">Swaprr<small id="count"></small></div>
+    <div class="tools">
+      <button class="icon-btn" id="add" title="Adicionar imagens">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+      </button>
+      <button class="icon-btn" id="clear" title="Limpar">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5h11M6.5 4.5V3h3v1.5M4 4.5l.7 8.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <section class="panel in">
+      <div class="panel-head"><span>Originais</span><span class="n" id="nIn"></span></div>
+      <div class="list" id="listIn"></div>
+      <div class="drop">
+        <svg class="drop-glyph" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="8" y="8" width="32" height="32" rx="6"/>
+          <path d="M14 33l7-8 5 5 4-4 5 7"/>
+          <circle cx="30" cy="17" r="2.5"/>
+        </svg>
+        <h2>Arraste imagens para aqui</h2>
+        <p>Qualquer imagem, pode misturar formatos</p>
+        <button class="link" id="pick">Escolher ficheiros…</button>
+      </div>
+    </section>
+
+    <div class="arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-5.5-5.5M19 12l-5.5 5.5"/></svg>
+    </div>
+
+    <section class="panel out">
+      <div class="panel-head"><span id="outTitle">JPEG</span><span class="n" id="nOut"></span></div>
+      <div class="list" id="listOut"></div>
+      <div class="placeholder" id="placeholder">As imagens em JPEG aparecem aqui</div>
+    </section>
+  </div>
+
+  <div class="footer">
+    <label for="fmt">Converter para</label>
+    <div class="popup">
+      <select id="fmt">
+        <optgroup label="Mais usados">
+          <option value="jpeg">JPEG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+          <option disabled>HEIC — na app</option>
+        </optgroup>
+        <optgroup label="Outros">
+          <option value="tiff">TIFF</option>
+          <option value="bmp">BMP</option>
+          <option value="ico">ICO (ícone)</option>
+          <option value="pdf">PDF</option>
+          <option disabled>AVIF — na app</option>
+        </optgroup>
+      </select>
+    </div>
+    <span class="hint" id="hint">Qualidade máxima</span>
+    <span class="spacer"></span>
+    <button class="btn" id="save" disabled>Guardar</button>
+  </div>
+
+  <input type="file" id="file" accept="image/*,.heic,.heif,.tif,.tiff,.avif,.ico" multiple hidden>
+</div>
+
+<div class="review">
+  <span>Estado</span>
+  <div class="seg" id="seg">
+    <button data-s="empty" aria-pressed="true">Vazio</button>
+    <button data-s="done">Com imagens</button>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const win = $('#win'), listIn = $('#listIn'), listOut = $('#listOut'), save = $('#save'), fmt = $('#fmt');
+
+/* ── Output formats ──
+   flatten: no transparency in the format → white background
+   maxSide/square: icon sizes */
+const canvasBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
+const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+
+const FORMATS = {
+  jpeg: { mime: 'image/jpeg', ext: 'jpg',  label: 'JPEG', hint: 'Qualidade máxima', flatten: true, encode: c => canvasBlob(c, 'image/jpeg', 1) },
+  png:  { mime: 'image/png',  ext: 'png',  label: 'PNG',  hint: 'Sem perdas', encode: c => canvasBlob(c, 'image/png') },
+  webp: { mime: 'image/webp', ext: 'webp', label: 'WebP', hint: 'Qualidade máxima', encode: c => canvasBlob(c, 'image/webp', 1) },
+  tiff: { mime: 'image/tiff', ext: 'tiff', label: 'TIFF', hint: 'Sem perdas', encode: encodeTIFF },
+  bmp:  { mime: 'image/bmp',  ext: 'bmp',  label: 'BMP',  hint: 'Sem perdas · fundo branco', flatten: true, encode: encodeBMP },
+  ico:  { mime: 'image/x-icon', ext: 'ico', label: 'ICO', hint: 'Ícone até 256 × 256', maxSide: 256, square: true, encode: encodeICO },
+  pdf:  { mime: 'application/pdf', ext: 'pdf', label: 'PDF', hint: 'Uma página por imagem', flatten: true, encode: encodePDF },
+};
+const target = () => FORMATS[fmt.value];
+
+/* ── Input formats: anything the system can open is welcome, mixed freely ── */
+const EXT_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jpe: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', bmp: 'image/bmp', tif: 'image/tiff', tiff: 'image/tiff', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif', ico: 'image/x-icon', svg: 'image/svg+xml' };
+const LABEL = { 'image/jpeg': 'JPEG', 'image/png': 'PNG', 'image/webp': 'WebP', 'image/gif': 'GIF', 'image/bmp': 'BMP', 'image/tiff': 'TIFF', 'image/heic': 'HEIC', 'image/heif': 'HEIF', 'image/avif': 'AVIF', 'image/x-icon': 'ICO', 'image/svg+xml': 'SVG', 'application/pdf': 'PDF' };
+const extOf = (n) => ((n.match(/\.([^.]+)$/) || [])[1] || '').toLowerCase();
+const mimeOf = (blob, name) => {
+  const m = blob.type === 'image/vnd.microsoft.icon' ? 'image/x-icon' : blob.type;
+  return m || EXT_MIME[extOf(name)] || '';
+};
+const labelFor = (mime, name = '') => LABEL[mime] || (extOf(name) || mime.split('/')[1] || '?').toUpperCase();
+
+let items = [];
+let run = 0; // bumps on every re-conversion so stale work is dropped
+
+const bytes = (n) => n < 1024 * 1024
+  ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('pt-PT')} KB`
+  : `${(n / 1024 / 1024).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} MB`;
+const esc = (s) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const outName = (it) => it.out && it.out.same ? it.name : it.name.replace(/\.[^.]+$/, '') + '.' + target().ext;
+
+const CHECK = '<svg class="check" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const thumbHTML = (src) => src ? `<img class="thumb" src="${src}" alt="">` : `<div class="thumb ghost"></div>`;
+
+function inRow(it, i) {
+  const meta = it.state === 'error'
+    ? `${labelFor(it.type, it.name)} · ${bytes(it.size)}`
+    : `${labelFor(it.type, it.name)} · ${bytes(it.size)} · ${it.w} × ${it.h}`;
+  return `<div class="row" style="animation-delay:${Math.min(i, 8) * 30}ms">
+    ${thumbHTML(it.url)}
+    <div><div class="name">${esc(it.name)}</div><div class="meta">${meta}</div></div>
+    <div class="status"></div></div>`;
+}
+
+function outRow(it, i) {
+  const t = target();
+  let meta, status = '', cls = '', name = outName(it), thumb = it.url;
+  if (it.state === 'error') {
+    const nativeOnly = ['image/heic', 'image/heif', 'image/tiff'].includes(it.type);
+    meta = nativeOnly ? 'Abre na app — o protótipo não lê este formato' : 'Não foi possível abrir este ficheiro';
+    cls = 'skip'; name = it.name;
+  } else if (it.state === 'done') {
+    thumb = it.out.thumb;
+    if (it.out.same) meta = `${t.label} · ${bytes(it.out.size)} · já estava neste formato`;
+    else {
+      const pct = Math.round((1 - it.out.size / it.size) * 100);
+      meta = `${t.label} · ${bytes(it.out.size)}` + (pct > 0 ? ` · <span class="down">−${pct}%</span>` : '');
+    }
+    status = CHECK;
+  } else { meta = 'A converter…'; status = '<div class="spinner"></div>'; }
+  return `<div class="row ${cls}" style="animation-delay:${Math.min(i, 8) * 30}ms">
+    ${thumbHTML(thumb)}
+    <div><div class="name">${esc(name)}</div><div class="meta">${meta}</div></div>
+    <div class="status">${status}</div></div>`;
+}
+
+function render({ input = false, output = true, animate = true } = {}) {
+  const n = items.length;
+  win.dataset.phase = n ? 'done' : 'empty';
+  $('#count').textContent = n ? `— ${n} ${n === 1 ? 'imagem' : 'imagens'}` : '';
+  const t = target();
+  $('#outTitle').textContent = t.label;
+  $('#placeholder').textContent = `As imagens em ${t.label} aparecem aqui`;
+  $('#hint').textContent = t.hint;
+  const ready = items.filter(it => it.state === 'done');
+  const busy = items.some(it => it.state === 'working');
+  win.classList.toggle('working', busy);
+  $('#nIn').textContent = n || '';
+  $('#nOut').textContent = ready.length || '';
+  save.disabled = busy || !ready.length;
+  save.textContent = ready.length > 1 ? `Guardar ${ready.length}` : 'Guardar';
+  if (input) listIn.innerHTML = items.map(inRow).join('');
+  if (output) listOut.innerHTML = items.map(outRow).join('');
+  if (!animate) listOut.querySelectorAll('.row').forEach(r => r.style.animation = 'none');
+}
+
+async function decode(blob) {
+  try { return await createImageBitmap(blob); } catch {}
+  const url = URL.createObjectURL(blob);
+  try { const img = new Image(); img.src = url; await img.decode(); return await createImageBitmap(img); }
+  catch { return null; }
+  finally { URL.revokeObjectURL(url); }
+}
+
+async function addBlobs(entries) {
+  const fresh = await Promise.all(entries.map(async ({ blob, name }) => {
+    const bmp = await decode(blob);
+    const it = { name, blob, type: mimeOf(blob, name), size: blob.size, bmp, state: bmp ? 'idle' : 'error' };
+    if (bmp) { it.w = bmp.width; it.h = bmp.height; it.url = URL.createObjectURL(blob); }
+    return it;
+  }));
+  if (!fresh.length) return;
+  items = items.concat(fresh);
+  render({ input: true, output: false });
+  convert(fresh);
+}
+
+function draw(it, t) {
+  let w = it.w, h = it.h;
+  if (t.maxSide) { const k = Math.min(1, t.maxSide / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k); }
+  const cw = t.square ? Math.max(w, h) : w, ch = t.square ? Math.max(w, h) : h;
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const x = c.getContext('2d');
+  if (t.flatten) { x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); }
+  x.drawImage(it.bmp, (cw - w) / 2, (ch - h) / 2, w, h);
+  return c;
+}
+
+function thumbFrom(c) {
+  const t = document.createElement('canvas'), k = 68 / Math.max(c.width, c.height);
+  t.width = Math.max(1, Math.round(c.width * k)); t.height = Math.max(1, Math.round(c.height * k));
+  t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+  return t.toDataURL();
+}
+
+/* Conversion starts on drop — the right panel fills in by itself.
+   Every image is converted whatever it came in as; one that is already
+   in the target format is kept byte-for-byte instead of re-compressed. */
+async function convert(list) {
+  const id = run, t = target();
+  list.forEach(it => { if (it.state !== 'error') { it.state = 'working'; it.out = null; } });
+  render();
+  for (const it of list) {
+    if (it.state !== 'working') continue;
+    let out;
+    if (it.type === t.mime) out = { blob: it.blob, same: true, thumb: it.url };
+    else { const c = draw(it, t); out = { blob: await t.encode(c), thumb: thumbFrom(c) }; }
+    if (id !== run) return;
+    out.size = out.blob.size;
+    it.out = out;
+    it.state = 'done';
+    render({ animate: false });
+  }
+}
+
+function saveAll() {
+  items.filter(it => it.state === 'done').forEach((it, i) => setTimeout(() => {
+    const a = document.createElement('a'), url = URL.createObjectURL(it.out.blob);
+    a.href = url; a.download = outName(it); a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, i * 150));
+}
+
+/* ── Encoders the browser doesn't have ── */
+function encodeTIFF(c) { // baseline TIFF, uncompressed RGBA
+  const w = c.width, h = c.height, px = pixels(c), n = 11, ifd = 8, bps = ifd + 2 + n * 12 + 4, data = bps + 8;
+  const buf = new ArrayBuffer(data + px.length), v = new DataView(buf);
+  v.setUint16(0, 0x4949); v.setUint16(2, 42, true); v.setUint32(4, ifd, true);
+  v.setUint16(ifd, n, true);
+  [[256, 4, 1, w], [257, 4, 1, h], [258, 3, 4, bps], [259, 3, 1, 1], [262, 3, 1, 2], [273, 4, 1, data],
+   [277, 3, 1, 4], [278, 4, 1, h], [279, 4, 1, px.length], [284, 3, 1, 1], [338, 3, 1, 2]]
+    .forEach(([tag, type, count, val], i) => {
+      const o = ifd + 2 + i * 12;
+      v.setUint16(o, tag, true); v.setUint16(o + 2, type, true); v.setUint32(o + 4, count, true);
+      if (type === 3 && count === 1) v.setUint16(o + 8, val, true); else v.setUint32(o + 8, val, true);
+    });
+  for (let i = 0; i < 4; i++) v.setUint16(bps + i * 2, 8, true);
+  new Uint8Array(buf, data).set(px);
+  return new Blob([buf], { type: 'image/tiff' });
+}
+
+function encodeBMP(c) { // 24-bit, bottom-up
+  const w = c.width, h = c.height, px = pixels(c), row = (w * 3 + 3) & ~3, size = 54 + row * h;
+  const buf = new ArrayBuffer(size), v = new DataView(buf), b = new Uint8Array(buf);
+  b[0] = 66; b[1] = 77; v.setUint32(2, size, true); v.setUint32(10, 54, true);
+  v.setUint32(14, 40, true); v.setInt32(18, w, true); v.setInt32(22, h, true);
+  v.setUint16(26, 1, true); v.setUint16(28, 24, true); v.setUint32(34, row * h, true);
+  v.setInt32(38, 2835, true); v.setInt32(42, 2835, true);
+  for (let y = 0; y < h; y++) {
+    let o = 54 + (h - 1 - y) * row;
+    for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; b[o++] = px[i + 2]; b[o++] = px[i + 1]; b[o++] = px[i]; }
+  }
+  return new Blob([buf], { type: 'image/bmp' });
+}
+
+async function encodeICO(c) { // one PNG-compressed entry
+  const png = new Uint8Array(await (await canvasBlob(c, 'image/png')).arrayBuffer());
+  const head = new ArrayBuffer(22), v = new DataView(head);
+  v.setUint16(2, 1, true); v.setUint16(4, 1, true);
+  v.setUint8(6, c.width >= 256 ? 0 : c.width); v.setUint8(7, c.height >= 256 ? 0 : c.height);
+  v.setUint16(10, 1, true); v.setUint16(12, 32, true); v.setUint32(14, png.length, true); v.setUint32(18, 22, true);
+  return new Blob([head, png], { type: 'image/x-icon' });
+}
+
+async function encodePDF(c) { // one page, image at 1 px = 1 pt
+  const jpg = new Uint8Array(await (await canvasBlob(c, 'image/jpeg', 1)).arrayBuffer());
+  const w = c.width, h = c.height, enc = new TextEncoder(), parts = [], offs = [];
+  let len = 0;
+  const push = (p) => { const u = typeof p === 'string' ? enc.encode(p) : p; parts.push(u); len += u.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body.forEach(push); push('\nendobj\n'); };
+  const content = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+  push('%PDF-1.4\n');
+  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2, ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>']);
+  obj(3, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`]);
+  obj(4, [`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream']);
+  obj(5, [`<< /Length ${content.length} >>\nstream\n${content}\nendstream`]);
+  const xref = len;
+  push('xref\n0 6\n0000000000 65535 f \n' + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')
+    + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+function clearAll() {
+  run++;
+  items.forEach(it => it.url && URL.revokeObjectURL(it.url));
+  items = [];
+  listIn.innerHTML = listOut.innerHTML = '';
+  render();
+}
+
+save.addEventListener('click', saveAll);
+fmt.addEventListener('change', () => { run++; convert(items); });
+$('#pick').addEventListener('click', () => $('#file').click());
+$('#add').addEventListener('click', () => $('#file').click());
+$('#clear').addEventListener('click', () => { clearAll(); setSeg('empty'); });
+$('#file').addEventListener('change', (e) => { addBlobs([...e.target.files].map(f => ({ blob: f, name: f.name }))); e.target.value = ''; });
+
+let depth = 0;
+addEventListener('dragenter', (e) => { e.preventDefault(); if (++depth === 1) win.classList.add('dragging'); });
+addEventListener('dragleave', () => { if (--depth === 0) win.classList.remove('dragging'); });
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => {
+  e.preventDefault(); depth = 0; win.classList.remove('dragging');
+  addBlobs([...e.dataTransfer.files].map(f => ({ blob: f, name: f.name })));
+});
+
+/* ── Review switcher: sample images drawn on canvas ── */
+async function samples() {
+  const make = (w, h, draw, name, type = 'image/png') => new Promise(res => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    c.toBlob(b => res({ blob: b, name }), type, .92);
+  });
+  return Promise.all([
+    make(1200, 800, (x, w, h) => {
+      const g = x.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#f6c28b'); g.addColorStop(.55, '#e2876b'); g.addColorStop(1, '#3b3a5c');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#2a2a40'; x.beginPath(); x.moveTo(0, h * .75);
+      for (let i = 0; i <= w; i += 40) x.lineTo(i, h * .7 + Math.sin(i / 90) * 30 + Math.cos(i / 37) * 12);
+      x.lineTo(w, h); x.lineTo(0, h); x.fill();
+      const d = x.getImageData(0, 0, w, h);
+      for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - .5) * 18; d.data[i] += n; d.data[i+1] += n; d.data[i+2] += n; }
+      x.putImageData(d, 0, 0);
+    }, 'IMG_2041.jpeg', 'image/jpeg'),
+    make(1440, 900, (x, w, h) => {
+      x.fillStyle = '#fafafa'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ececef'; x.fillRect(0, 0, 260, h);
+      x.fillStyle = '#dcdce0'; for (let i = 0; i < 8; i++) x.fillRect(24, 80 + i * 44, 150 + (i % 3) * 30, 14);
+      x.fillStyle = '#1d1d1f'; x.fillRect(320, 80, 420, 28);
+      x.fillStyle = '#c7c7cc'; for (let i = 0; i < 10; i++) x.fillRect(320, 140 + i * 32, 600 + (i % 4) * 90, 12);
+      x.fillStyle = '#007aff'; x.fillRect(320, 520, 140, 36);
+    }, 'Captura de ecrã 2026-12-14 às 10.32.png'),
+    make(800, 800, (x, w, h) => {
+      x.fillStyle = '#1d1d1f';
+      x.beginPath(); x.arc(w / 2, h / 2, 300, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#ffffff';
+      x.font = '600 300px -apple-system, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('S', w / 2, h / 2 + 10);
+    }, 'logotipo.webp', 'image/webp'),
+    make(1000, 750, (x, w, h) => {
+      const g = x.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#9fd3f0'); g.addColorStop(.6, '#e9f4f7'); g.addColorStop(.61, '#e8d6b0'); g.addColorStop(1, '#d9c296');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#3f8fb5'; x.fillRect(0, h * .5, w, h * .1);
+    }, 'praia.jpg', 'image/jpeg'),
+  ]);
+}
+function setSeg(s) { document.querySelectorAll('#seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); }
+$('#seg').addEventListener('click', async (e) => {
+  const s = e.target.dataset.s; if (!s) return;
+  setSeg(s); clearAll();
+  if (s === 'done') addBlobs(await samples());
+});
+
+render();
+</script>
+</body>
+</html>

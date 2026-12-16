@@ -1,0 +1,5 @@
+build/
+vendor/libwebp-src/
+.build/
+.swiftpm/
+.DS_Store
