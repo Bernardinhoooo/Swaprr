@@ -1,4 +1,5 @@
-// Builds "Swaprr Launch Film.aep" from the PNGs in assets/ (made by make-assets.swift).
+// Builds "Swaprr Launch Film.aep" from the PNGs in assets/ (made by make-assets.swift)
+// and the soundtrack in audio/ (made by make-audio.py).
 // Run inside After Effects: File › Scripts › Run Script File…
 //
 // 1920 × 1080, 30 fps, 34 s. Light Apple-style film:
@@ -416,6 +417,9 @@ function build() {
 
     var outro = main.layers.addSolid(BG, "Fade out", 1920, 1080, 1, DUR);
     anim(outro.transform.opacity, [[0, 0], [33.1, 0], [34, 100]], 60, 40);
+
+    // soundtrack (music + sound effects), made by make-audio.py
+    $.evalFile(new File(ROOT + "add-audio.jsx"));
 
     // render queue item, ready to go
     var rq = proj.renderQueue.items.add(main);

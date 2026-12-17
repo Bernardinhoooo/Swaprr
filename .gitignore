@@ -7,3 +7,4 @@ vendor/libwebp-src/
 # Launch film: rendered output and After Effects render logs
 video/*.mp4
 video/*Logs/
+video/audio/
