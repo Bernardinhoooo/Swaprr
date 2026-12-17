@@ -3,3 +3,7 @@ vendor/libwebp-src/
 .build/
 .swiftpm/
 .DS_Store
+
+# Launch film: rendered output and After Effects render logs
+video/*.mp4
+video/*Logs/
